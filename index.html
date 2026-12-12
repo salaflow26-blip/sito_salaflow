@@ -268,10 +268,10 @@
         </ul>
     </div>
 </section>
-<section class="band" id="faq">
+<section class="band" id="faq" aria-labelledby="faqTitle">
     <div class="wrap faq-grid">
         <div>
-            <h2>Le domande che ci fanno più spesso.</h2>
+            <h2 id="faqTitle">Le domande che ci fanno più spesso.</h2>
         </div>
         <div class="faq-list">
 <details class="faq-item"><summary>Cos’è SalaFlow?</summary><p>SalaFlow è il gestionale della sala, fatto da chi in sala ci ha lavorato: piantina dei tavoli in tempo reale, prenotazioni, comande, cassa, turni, checklist e conti. Sostituisce quaderno, WhatsApp e fogli Excel con un unico strumento sincronizzato su tutti i dispositivi dello staff.</p></details>
@@ -326,17 +326,17 @@
     <div class="wrap footer-bottom"><p>© <span id="year"></span> SalaFlow. Tutti i diritti riservati.</p><a href="privacy.html">Privacy</a></div>
 </footer>
 
-<div class="lightbox" id="lightbox" tabindex="-1" role="dialog" aria-modal="true" aria-label="Schermata dell’app ingrandita" hidden>
-    <button type="button" class="lb-close" aria-label="Chiudi">
+<dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+    <button type="button" class="lb-close" aria-label="Chiudi" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
     <button type="button" class="lb-nav lb-prev" aria-label="Schermata precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
     <figure class="lb-figure">
         <div class="lb-shot"><img src="" alt="" width="860" height="1864"></div>
-        <figcaption><span class="lb-count"></span><b class="lb-title"></b><span class="lb-text"></span></figcaption>
+        <figcaption><span class="lb-count"></span><h1 class="lb-title" id="lbTitle"></h1><span class="lb-text"></span></figcaption>
     </figure>
     <button type="button" class="lb-nav lb-next" aria-label="Schermata successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-</div>
+</dialog>
 
 <a href="#demo" class="sticky-cta" id="stickyCta">Prenota una visita</a>
 

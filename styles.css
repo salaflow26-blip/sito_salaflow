@@ -205,12 +205,14 @@ h1 em { font-style: normal; color: var(--menta); }
 .hud-zoom:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* finestra dell'app ingrandita */
-.lightbox { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.2rem; background: #060a09; overscroll-behavior: contain; animation: lbIn 0.2s var(--ease); }
-.lightbox[hidden] { display: none; }
+.lightbox { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; overflow: hidden; color: var(--ink); grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.2rem; background: #060a09; overscroll-behavior: contain; }
+.lightbox[open] { display: grid; animation: lbIn 0.2s var(--ease); }   /* il display solo da aperta: se no una <dialog> chiusa resta visibile */
+/* lo scorrimento sopra lo sfondo non deve muovere la pagina sotto (che è il giro a scorrimento) */
+.lightbox::backdrop { background: #060a09; overflow: hidden; overscroll-behavior: contain; }
 .lightbox:focus { outline: none; }
 @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lbShot { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
-.lightbox:not([hidden]) .lb-shot { animation: lbShot 0.38s var(--ease) both; }
+.lightbox[open] .lb-shot { animation: lbShot 0.38s var(--ease) both; }
 .lb-figure { margin: 0; display: grid; grid-template-columns: auto minmax(0, 27rem); gap: 3.2rem; align-items: center; justify-content: center; min-height: 0; }
 .lightbox.is-tablet .lb-figure { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; justify-items: center; align-content: center; }
 .lb-shot { position: relative; background: #161c1a; border: 1px solid var(--line-2); border-radius: 2.6rem; padding: 0.6rem; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9); }
@@ -220,7 +222,7 @@ h1 em { font-style: normal; color: var(--menta); }
 .lb-figure figcaption { display: grid; gap: 0.85rem; align-content: center; }
 .lightbox.is-tablet .lb-figure figcaption { width: min(46rem, 100%); }
 .lb-count { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--menta); }
-.lb-title { font-size: clamp(1.9rem, 3vw, 2.9rem); line-height: 1.06; letter-spacing: -0.03em; color: #fff; }
+.lb-title { margin: 0; font-size: clamp(1.9rem, 3vw, 2.9rem); line-height: 1.06; letter-spacing: -0.03em; color: #fff; }
 .lb-text { color: #dbe4df; font-size: clamp(1.1rem, 1.35vw, 1.3rem); line-height: 1.55; }
 .lb-close, .lb-nav { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; cursor: pointer; border: 1px solid var(--line-2); background: rgba(18, 24, 21, 0.9); color: var(--ink); transition: background 0.2s, border-color 0.2s, scale 0.16s var(--ease); }
 .lb-close svg, .lb-nav svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -274,6 +276,11 @@ html.lb-open { overflow: hidden; }
 .faq-item summary::after { content: '+'; flex: none; font-family: var(--font-mono); font-size: 1.4rem; font-weight: 400; color: var(--menta); transition: transform 0.3s var(--ease); }
 .faq-item[open] summary::after { transform: rotate(45deg); }
 .faq-item p { padding: 0 2.5rem 1.4rem 0; color: var(--soft); max-width: 40rem; }
+.faq-item::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+.faq-item:not([open])::details-content { block-size: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .faq-item::details-content { transition: block-size 0.3s var(--ease), content-visibility 0.3s var(--ease), display 0.3s var(--ease); transition-behavior: allow-discrete; }
+}
 
 .cta-final { padding: 2rem 0 6rem; }
 .cta-block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); column-gap: 4rem; align-items: start; padding: clamp(2rem, 5vw, 4.4rem); border-radius: 1.8rem; background: var(--flusso); color: var(--on-menta); }

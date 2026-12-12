@@ -231,7 +231,7 @@ function sampleFps(dt) {
     const n = fpsSamples.length;
     // molto lento: bastano ~45 fotogrammi; lento al limite: ne servono ~90
     if (n !== 45 && n < 90) return;
-    const sorted = fpsSamples.slice().sort((a, b) => a - b);
+    const sorted = fpsSamples.toSorted((a, b) => a - b);
     const median = sorted[Math.floor(n / 2)];
     const slow = n >= 90 ? median > 0.038 : median > 0.055;
     if (n >= 90) fpsDone = true;
@@ -404,7 +404,6 @@ function setLive(on) {
 const lb = document.getElementById('lightbox');
 const lbShots = hudData.shots || [];
 let lbIndex = 0;
-let lbOpener = null;
 function renderLb() {
     const s = lbShots[lbIndex];
     if (!s || !lb) return;
@@ -423,19 +422,18 @@ function openLb(imgName, opener) {
     if (!lb || !lbShots.length) return;
     const i = lbShots.findIndex(x => x.img === imgName);
     lbIndex = i < 0 ? 0 : i;
-    lbOpener = opener || null;
     track('/ingrandisci');
     renderLb();
-    lb.hidden = false;
     document.documentElement.classList.add('lb-open');
-    lb.focus({ preventScroll: true });
+    lb.showModal();   // <dialog> modale: pagina inerte, focus contenuto, Esc e ritorno del focus li fa il browser
 }
 function closeLb() {
-    if (!lb || lb.hidden) return;
+    if (lb && lb.open) lb.close();
+}
+// qualunque chiusura (pulsante, Esc, tocco fuori) passa da qui
+function onLbClose() {
     lbClosedAt = performance.now();
-    lb.hidden = true;
     document.documentElement.classList.remove('lb-open');
-    if (lbOpener && lbOpener.focus) lbOpener.focus();
 }
 function stepLb(d) {
     lbIndex = (lbIndex + d + lbShots.length) % lbShots.length;
@@ -447,18 +445,12 @@ if (lb) {
     lb.querySelector('.lb-close').addEventListener('click', closeLb);
     lb.querySelector('.lb-prev').addEventListener('click', () => stepLb(-1));
     lb.querySelector('.lb-next').addEventListener('click', () => stepLb(1));
+    lb.addEventListener('close', onLbClose);
     lb.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('lb-figure')) closeLb(); });
-    document.addEventListener('keydown', (e) => {
-        if (lb.hidden) return;
-        if (e.key === 'Escape') closeLb();
-        else if (e.key === 'ArrowLeft') stepLb(-1);
+    // Esc, Tab e il ritorno del focus li gestisce la <dialog>; qui restano solo le frecce
+    lb.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') stepLb(-1);
         else if (e.key === 'ArrowRight') stepLb(1);
-        else if (e.key === 'Tab') {
-            const f = [...lb.querySelectorAll('button')];
-            const first = f[0], last = f[f.length - 1];
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-        }
     });
     let touchX = null;
     lb.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
